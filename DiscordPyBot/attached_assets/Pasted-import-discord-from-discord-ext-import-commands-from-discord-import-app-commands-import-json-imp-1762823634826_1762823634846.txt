@@ -1,0 +1,310 @@
+import discord
+from discord.ext import commands
+from discord import app_commands
+import json
+import os
+from datetime import datetime
+
+# Configuration
+intents = discord.Intents.default()
+intents.message_content = True
+intents.members = True
+
+bot = commands.Bot(command_prefix='!', intents=intents)
+
+# Charger/sauvegarder les données
+def load_data():
+    try:
+        with open('data.json', 'r') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {
+            "prices": {
+                "ranked": {
+                    "Bronze I → Bronze II": "€0.5",
+                    "Bronze II → Bronze III": "€0.5",
+                    "Bronze III → Silver I": "€0.5",
+                    "Silver I → Silver II": "€1",
+                    "Silver II → Silver III": "€1",
+                    "Silver III → Gold I": "€1",
+                    "Gold I → Gold II": "€1.5",
+                    "Gold II → Gold III": "€1.5",
+                    "Gold III → Diamond I": "€1.5",
+                    "Diamond I → Diamond II": "€2",
+                    "Diamond II → Diamond III": "€2",
+                    "Diamond III → Mythic I": "€2.5",
+                    "Mythic I → Mythic II": "€4",
+                    "Mythic II → Mythic III": "€5",
+                    "Mythic III → Legendary I": "€6",
+                    "Legendary I → Legendary II": "€12",
+                    "Legendary II → Legendary III": "€15",
+                    "Legendary III → Master I": "€17",
+                    "Master I → Master II": "€42",
+                    "Master II → Master III": "€60"
+                },
+                "trophy": {
+                    "0 → 750": "€1 per 50 trophies",
+                    "750 → 1000": "€3 per 50 trophies"
+                },
+                "prestige": {
+                    "Our choice": "€37",
+                    "Customer choice": "Custom quote"
+                },
+                "bulk": "Custom quote",
+                "winstreak": "Custom quote",
+                "custom": "Custom quote"
+            },
+            "orders": [],
+            "stats": {
+                "total": 0,
+                "in_progress": 0,
+                "completed": 0
+            }
+        }
+
+def save_data(data):
+    with open('data.json', 'w') as f:
+        json.dump(data, f, indent=4)
+
+data = load_data()
+
+@bot.event
+async def on_ready():
+    print(f'{bot.user} est connecté!')
+    try:
+        synced = await bot.tree.sync()
+        print(f"Synchronisé {len(synced)} commandes")
+    except Exception as e:
+        print(f"Erreur de synchronisation: {e}")
+
+# COMMANDE: Envoyer un message
+@bot.tree.command(name="send", description="Envoyer un message dans un canal")
+@app_commands.describe(channel="Le canal où envoyer le message", message="Le message à envoyer")
+async def send_message(interaction: discord.Interaction, channel: discord.TextChannel, message: str):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Vous n'avez pas la permission!", ephemeral=True)
+        return
+    
+    await channel.send(message)
+    await interaction.response.send_message(f"✅ Message envoyé dans {channel.mention}", ephemeral=True)
+
+# COMMANDE: Message privé
+@bot.tree.command(name="dm", description="Envoyer un message privé à un utilisateur")
+@app_commands.describe(user="L'utilisateur", message="Le message")
+async def dm_user(interaction: discord.Interaction, user: discord.Member, message: str):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Vous n'avez pas la permission!", ephemeral=True)
+        return
+    
+    try:
+        await user.send(message)
+        await interaction.response.send_message(f"✅ Message envoyé à {user.mention}", ephemeral=True)
+    except:
+        await interaction.response.send_message(f"❌ Impossible d'envoyer un message à cet utilisateur", ephemeral=True)
+
+# COMMANDE: Annonce
+@bot.tree.command(name="announce", description="Faire une annonce stylée")
+@app_commands.describe(title="Titre de l'annonce", message="Message de l'annonce", channel="Canal (optionnel)")
+async def announce(interaction: discord.Interaction, title: str, message: str, channel: discord.TextChannel = None):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Vous n'avez pas la permission!", ephemeral=True)
+        return
+    
+    embed = discord.Embed(
+        title=f"📢 {title}",
+        description=message,
+        color=0x4a9eff,
+        timestamp=datetime.now()
+    )
+    embed.set_footer(text="Brawl Stars Boost & Carry")
+    
+    target = channel if channel else interaction.channel
+    await target.send(embed=embed)
+    await interaction.response.send_message(f"✅ Annonce envoyée dans {target.mention}", ephemeral=True)
+
+# COMMANDE: Afficher les prix
+@bot.tree.command(name="prices", description="Afficher tous les prix")
+async def show_prices(interaction: discord.Interaction):
+    embed = discord.Embed(
+        title="💰 Nos Prix",
+        description="Prix professionnels pour nos services de boost",
+        color=0x4a9eff
+    )
+    
+    # Trophy Boost
+    embed.add_field(
+        name="🏆 Trophy Boost",
+        value=f"• 0 → 750: {data['prices']['trophy']['0 → 750']}\n• 750 → 1000: {data['prices']['trophy']['750 → 1000']}",
+        inline=False
+    )
+    
+    # Prestige
+    embed.add_field(
+        name="💎 Prestige",
+        value=f"• Our choice: {data['prices']['prestige']['Our choice']}\n• Customer choice: {data['prices']['prestige']['Customer choice']}",
+        inline=False
+    )
+    
+    # Ranked (sample)
+    ranked_sample = list(data['prices']['ranked'].items())[:5]
+    ranked_text = "\n".join([f"• {k}: {v}" for k, v in ranked_sample])
+    ranked_text += f"\n... et {len(data['prices']['ranked']) - 5} autres rangs"
+    
+    embed.add_field(
+        name="🥇 Ranked Boost (échantillon)",
+        value=ranked_text,
+        inline=False
+    )
+    
+    # Autres services
+    embed.add_field(
+        name="📈 Autres Services",
+        value=f"• Bulk Trophies: {data['prices']['bulk']}\n• Winstreak: {data['prices']['winstreak']}\n• Custom Orders: {data['prices']['custom']}",
+        inline=False
+    )
+    
+    embed.set_footer(text="Pour commander: https://votre-site.netlify.app")
+    
+    await interaction.response.send_message(embed=embed)
+
+# COMMANDE: Ranked complet
+@bot.tree.command(name="ranked-prices", description="Tous les prix Ranked Boost")
+async def ranked_prices(interaction: discord.Interaction):
+    embed = discord.Embed(
+        title="🥇 Ranked Boost - Prix Complets",
+        description="Tous les prix pour le ranked boost",
+        color=0x4a9eff
+    )
+    
+    ranked_text = "\n".join([f"• {k}: **{v}**" for k, v in data['prices']['ranked'].items()])
+    
+    # Discord a une limite de caractères, on divise si nécessaire
+    if len(ranked_text) > 1024:
+        chunks = [ranked_text[i:i+1024] for i in range(0, len(ranked_text), 1024)]
+        for i, chunk in enumerate(chunks):
+            embed.add_field(name=f"Prix (partie {i+1})", value=chunk, inline=False)
+    else:
+        embed.add_field(name="Prix", value=ranked_text, inline=False)
+    
+    await interaction.response.send_message(embed=embed)
+
+# COMMANDE: Modifier un prix
+@bot.tree.command(name="update-price", description="Modifier un prix")
+@app_commands.describe(service="Type de service", item="Item spécifique", new_price="Nouveau prix")
+async def update_price(interaction: discord.Interaction, service: str, item: str, new_price: str):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Vous n'avez pas la permission!", ephemeral=True)
+        return
+    
+    if service in data['prices']:
+        if isinstance(data['prices'][service], dict):
+            if item in data['prices'][service]:
+                data['prices'][service][item] = new_price
+                save_data(data)
+                await interaction.response.send_message(f"✅ Prix mis à jour: {service} - {item} = {new_price}", ephemeral=True)
+            else:
+                await interaction.response.send_message(f"❌ Item '{item}' non trouvé dans {service}", ephemeral=True)
+        else:
+            data['prices'][service] = new_price
+            save_data(data)
+            await interaction.response.send_message(f"✅ Prix mis à jour: {service} = {new_price}", ephemeral=True)
+    else:
+        await interaction.response.send_message(f"❌ Service '{service}' non trouvé", ephemeral=True)
+
+# COMMANDE: Statistiques
+@bot.tree.command(name="stats", description="Afficher les statistiques")
+async def show_stats(interaction: discord.Interaction):
+    embed = discord.Embed(
+        title="📊 Statistiques",
+        color=0x00d4aa,
+        timestamp=datetime.now()
+    )
+    
+    embed.add_field(name="📦 Total Commandes", value=str(data['stats']['total']), inline=True)
+    embed.add_field(name="⏳ En cours", value=str(data['stats']['in_progress']), inline=True)
+    embed.add_field(name="✅ Complétées", value=str(data['stats']['completed']), inline=True)
+    
+    await interaction.response.send_message(embed=embed)
+
+# COMMANDE: Dashboard
+@bot.tree.command(name="dashboard", description="Créer/mettre à jour le dashboard")
+async def create_dashboard(interaction: discord.Interaction, channel: discord.TextChannel = None):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Vous n'avez pas la permission!", ephemeral=True)
+        return
+    
+    target = channel if channel else interaction.channel
+    
+    # Embed principal
+    embed = discord.Embed(
+        title="📊 Dashboard - Brawl Stars Boost & Carry",
+        description="Tableau de bord en temps réel",
+        color=0x4a9eff,
+        timestamp=datetime.now()
+    )
+    
+    embed.add_field(name="📦 Total Commandes", value=str(data['stats']['total']), inline=True)
+    embed.add_field(name="⏳ En cours", value=str(data['stats']['in_progress']), inline=True)
+    embed.add_field(name="✅ Complétées", value=str(data['stats']['completed']), inline=True)
+    
+    embed.add_field(name="\u200b", value="\u200b", inline=False)
+    
+    embed.add_field(name="🏆 Trophy Boost", value=data['prices']['trophy']['0 → 750'], inline=True)
+    embed.add_field(name="💎 Prestige", value=data['prices']['prestige']['Our choice'], inline=True)
+    embed.add_field(name="📈 Bulk", value=data['prices']['bulk'], inline=True)
+    
+    embed.set_footer(text="Mis à jour automatiquement")
+    
+    await target.send(embed=embed)
+    await interaction.response.send_message(f"✅ Dashboard créé dans {target.mention}", ephemeral=True)
+
+# COMMANDE: Ajouter une commande manuellement
+@bot.tree.command(name="add-order", description="Ajouter une commande manuellement")
+@app_commands.describe(order_number="Numéro de commande", user="Utilisateur", service="Type de service")
+async def add_order(interaction: discord.Interaction, order_number: str, user: discord.Member, service: str):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Vous n'avez pas la permission!", ephemeral=True)
+        return
+    
+    order = {
+        "order_number": order_number,
+        "user": str(user),
+        "user_id": user.id,
+        "service": service,
+        "status": "in_progress",
+        "created_at": datetime.now().isoformat()
+    }
+    
+    data['orders'].append(order)
+    data['stats']['total'] += 1
+    data['stats']['in_progress'] += 1
+    save_data(data)
+    
+    await interaction.response.send_message(f"✅ Commande #{order_number} ajoutée pour {user.mention}", ephemeral=True)
+
+# COMMANDE: Compléter une commande
+@bot.tree.command(name="complete-order", description="Marquer une commande comme complétée")
+@app_commands.describe(order_number="Numéro de commande")
+async def complete_order(interaction: discord.Interaction, order_number: str):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Vous n'avez pas la permission!", ephemeral=True)
+        return
+    
+    for order in data['orders']:
+        if order['order_number'] == order_number and order['status'] == 'in_progress':
+            order['status'] = 'completed'
+            order['completed_at'] = datetime.now().isoformat()
+            data['stats']['in_progress'] -= 1
+            data['stats']['completed'] += 1
+            save_data(data)
+            
+            await interaction.response.send_message(f"✅ Commande #{order_number} marquée comme complétée!", ephemeral=True)
+            return
+    
+    await interaction.response.send_message(f"❌ Commande #{order_number} non trouvée ou déjà complétée", ephemeral=True)
+
+# Token du bot (à remplacer)
+TOKEN = "VOTRE_TOKEN_ICI"
+
+if __name__ == "__main__":
+    bot.run(TOKEN)

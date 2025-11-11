@@ -1,0 +1,107 @@
+{
+    "prices": {
+        "ranked": {
+            "Bronze I → Bronze II": "€0.5",
+            "Bronze II → Bronze III": "€0.5",
+            "Bronze III → Silver I": "€0.5",
+            "Silver I → Silver II": "€1",
+            "Silver II → Silver III": "€1",
+            "Silver III → Gold I": "€1",
+            "Gold I → Gold II": "€1.5",
+            "Gold II → Gold III": "€1.5",
+            "Gold III → Diamond I": "€1.5",
+            "Diamond I → Diamond II": "€2",
+            "Diamond II → Diamond III": "€2",
+            "Diamond III → Mythic I": "€2.5",
+            "Mythic I → Mythic II": "€4",
+            "Mythic II → Mythic III": "€5",
+            "Mythic III → Legendary I": "€6",
+            "Legendary I → Legendary II": "€12",
+            "Legendary II → Legendary III": "€15",
+            "Legendary III → Master I": "€17",
+            "Master I → Master II": "€42",
+            "Master II → Master III": "€60"
+        },
+        "trophy": {
+            "0 → 750": "€1 per 50 trophies",
+            "750 → 1000": "€3 per 50 trophies"
+        },
+        "prestige": {
+            "Our choice": "€37",
+            "Customer choice": "Custom quote"
+        },
+        "bulk": "Custom quote",
+        "winstreak": "Custom quote",
+        "custom": "Custom quote"
+    },
+    "orders": [
+        {
+            "order_number": "#630555",
+            "user": "darkassassin2437",
+            "user_id": 971457081225920543,
+            "service": "Ranked Boost",
+            "status": "in_progress",
+            "created_at": "2025-11-11T01:33:45.047455"
+        },
+        {
+            "order_number": "240302",
+            "user": "hugo_c_moi",
+            "user_id": 1409996120805085237,
+            "service": "Ranked",
+            "power11": "No",
+            "brawler": "N/A",
+            "choice": "Our choice",
+            "additional_info": "",
+            "status": "in_progress",
+            "created_at": "2025-11-11T01:53:39.028945"
+        },
+        {
+            "order_number": "000 001",
+            "user": "darkassassin2437",
+            "user_id": 971457081225920543,
+            "service": "Ranked Boost",
+            "power11": "45",
+            "brawler": "N/A",
+            "choice": "Our choice",
+            "additional_info": "",
+            "status": "completed",
+            "created_at": "2025-11-11T01:56:07.593566",
+            "completed_at": "2025-11-11T01:56:55.280871"
+        },
+        {
+            "order_number": "278710",
+            "user": "darkassassin2437",
+            "user_id": 971457081225920543,
+            "service": "Ranked Boost",
+            "method": "Boost",
+            "from_rank": "Legendary I",
+            "to_rank": "Master I",
+            "total_maxed_brawlers": 49,
+            "additional_info": "",
+            "status": "completed",
+            "created_at": "2025-11-11T02:12:54.492879",
+            "completed_at": "2025-11-11T02:16:29.831171"
+        },
+        {
+            "order_number": "713941",
+            "user": "hugo_c_moi",
+            "user_id": 1409996120805085237,
+            "service": "Prestige Boost",
+            "power11": "Yes",
+            "brawler": "Rico",
+            "choice": "Our choice",
+            "additional_info": "",
+            "status": "in_progress",
+            "created_at": "2025-11-11T02:14:03.501112"
+        }
+    ],
+    "stats": {
+        "total": 5,
+        "in_progress": 3,
+        "completed": 2
+    },
+    "settings": {
+        "orders_channel_id": 1428846000922955937,
+        "admin_role_id": null
+    }
+}
